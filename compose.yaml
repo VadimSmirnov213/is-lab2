@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: citydb
+      POSTGRES_USER: cityapp
+      POSTGRES_PASSWORD: citypass
+    ports:
+      - "5433:5432"
+    volumes:
+      - city-postgres-18-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cityapp -d citydb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  city-postgres-18-data:
+
