@@ -24,7 +24,8 @@ public class CityMapper {
                 city.getClimate(),
                 city.getGovernment(),
                 city.getStandardOfLiving(),
-                city.getGovernor() == null ? null : toResponse(city.getGovernor(), true)
+                city.getGovernor() == null ? null : toResponse(city.getGovernor(), true),
+                city.getVersion()
         );
     }
 

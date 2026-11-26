@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -71,6 +72,10 @@ public class City {
     @JoinColumn(name = "governor_id", unique = true)
     private Human governor;
 
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     public City() {
     }
 
@@ -94,6 +99,7 @@ public class City {
     public Government getGovernment() { return government; }
     public StandardOfLiving getStandardOfLiving() { return standardOfLiving; }
     public Human getGovernor() { return governor; }
+    public Long getVersion() { return version; }
     public void setName(String name) { this.name = name; }
     public void setCoordinates(Coordinates coordinates) { this.coordinates = coordinates; }
     public void setArea(int area) { this.area = area; }

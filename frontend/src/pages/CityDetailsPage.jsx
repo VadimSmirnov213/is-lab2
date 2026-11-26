@@ -11,11 +11,19 @@ export default function CityDetailsPage() {
   const navigate = useNavigate()
   const revision = useCityEvents()
   const [city, setCity] = useState(null)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(null)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    api.city(id).then(setCity).catch(setError)
+    let active = true
+    api.city(id).then((result) => {
+      if (!active) return
+      setCity(result)
+      setError(null)
+    }).catch((caught) => {
+      if (active) setError(caught)
+    })
+    return () => { active = false }
   }, [id, revision])
 
   async function remove() {
@@ -36,7 +44,7 @@ export default function CityDetailsPage() {
       <div className="page-heading">
         <div><span className="eyebrow">Read operation</span><h2>{city.name}</h2></div>
         <div className="button-row">
-          <button className="primary" onClick={() => setEditing(true)}>Modify</button>
+          <button className="primary" onClick={() => setEditing(city)}>Modify</button>
           <button className="danger" onClick={remove}>Delete</button>
         </div>
       </div>
@@ -44,12 +52,12 @@ export default function CityDetailsPage() {
       <p><Link to="/cities">← Back to all cities</Link></p>
       {editing && (
         <EditCityDialog
-          city={city}
-          onClose={() => setEditing(false)}
+          city={editing}
+          onClose={() => setEditing(null)}
           onSave={async (payload) => {
-            const updated = await api.updateCity(city.id, payload)
+            const updated = await api.updateCity(editing.id, payload)
             setCity(updated)
-            setEditing(false)
+            setEditing(null)
           }}
         />
       )}

@@ -19,7 +19,8 @@ public record CityResponse(
         Climate climate,
         Government government,
         StandardOfLiving standardOfLiving,
-        HumanResponse governor
+        HumanResponse governor,
+        Long version
 ) {
 }
 

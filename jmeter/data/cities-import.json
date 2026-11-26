@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Import Harbor",
+    "coordinates": { "x": 101, "y": 201 },
+    "area": 120,
+    "population": 45000,
+    "establishmentDate": "1801-05-12",
+    "capital": false,
+    "metersAboveSeaLevel": 18,
+    "climate": "OCEANIC",
+    "government": "DEMARCHY",
+    "standardOfLiving": "HIGH",
+    "governor": { "name": "Harbor Governor", "age": 48, "height": 1.78 }
+  },
+  {
+    "name": "Import Valley",
+    "coordinates": { "x": 102, "y": 202 },
+    "area": 88,
+    "population": 22000,
+    "capital": false,
+    "climate": "STEPPE",
+    "government": "MONARCHY",
+    "standardOfLiving": "MEDIUM",
+    "governor": { "name": "Valley Governor", "age": 39, "height": 1.69 }
+  }
+]

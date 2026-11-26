@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Broken City",
+    "coordinates": { "x": -900, "y": 10 },
+    "area": 0,
+    "population": 100,
+    "capital": false,
+    "government": "JUNTA"
+  },
+  {
+    "name": "Should Not Appear",
+    "coordinates": { "x": 500, "y": 500 },
+    "area": 10,
+    "population": 10,
+    "capital": false
+  }
+]

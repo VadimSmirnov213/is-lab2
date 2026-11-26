@@ -1,4 +1,6 @@
 spring:
+  profiles:
+    default: local
   application:
     name: city-system
   datasource:
@@ -20,10 +22,29 @@ spring:
           time_zone: UTC
   jackson:
     default-property-inclusion: non_null
+    deserialization:
+      accept-float-as-int: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
 
 server:
-  address: ${SERVER_ADDRESS:0.0.0.0}
+  address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
   error:
     include-message: never
 
+app:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    jwt-expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:city-system-lab2-jwt-secret-key-891-change-me}

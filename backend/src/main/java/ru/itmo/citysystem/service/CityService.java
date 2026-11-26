@@ -3,6 +3,7 @@ package ru.itmo.citysystem.service;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.itmo.citysystem.domain.City;
 import ru.itmo.citysystem.domain.Climate;
@@ -38,13 +40,15 @@ public class CityService {
     private final CoordinatesRepository coordinatesRepository;
     private final HumanRepository humanRepository;
     private final CityMapper mapper;
+    private final UniquenessService uniquenessService;
 
     public CityService(CityRepository cityRepository, CoordinatesRepository coordinatesRepository,
-                       HumanRepository humanRepository, CityMapper mapper) {
+                       HumanRepository humanRepository, CityMapper mapper, UniquenessService uniquenessService) {
         this.cityRepository = cityRepository;
         this.coordinatesRepository = coordinatesRepository;
         this.humanRepository = humanRepository;
         this.mapper = mapper;
+        this.uniquenessService = uniquenessService;
     }
 
     @Transactional(readOnly = true)
@@ -80,41 +84,52 @@ public class CityService {
         return mapper.toResponse(requireCity(id));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public CityResponse create(CityRequest request) {
         City city = new City();
         Coordinates coordinates = resolveCoordinates(request, null);
         Human governor = resolveGovernor(request, null);
+        uniquenessService.validateCity(request.name(), request.capital(), coordinates, null);
         apply(city, request, coordinates, governor);
         return mapper.toResponse(cityRepository.save(city));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public CityResponse update(Integer id, CityRequest request) {
         City city = requireCity(id);
+        if (request.version() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "City version is required for an update.");
+        }
+        if (!request.version().equals(city.getVersion())) {
+            throw new ApiException(HttpStatus.CONFLICT, "City was modified by another user. Reload and try again.");
+        }
+
         Coordinates oldCoordinates = city.getCoordinates();
         Human oldGovernor = city.getGovernor();
         Coordinates coordinates = resolveCoordinates(request, city);
         Human governor = resolveGovernor(request, city);
+        uniquenessService.validateCity(request.name(), request.capital(), coordinates, city.getId());
         apply(city, request, coordinates, governor);
         CityResponse response = mapper.toResponse(cityRepository.saveAndFlush(city));
 
-        if (!oldCoordinates.getId().equals(coordinates.getId())) coordinatesRepository.delete(oldCoordinates);
+        if (!oldCoordinates.getId().equals(coordinates.getId())) {
+            coordinatesRepository.delete(oldCoordinates);
+        }
         if (oldGovernor != null && (governor == null || !oldGovernor.getId().equals(governor.getId()))) {
             humanRepository.delete(oldGovernor);
         }
         return response;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public void delete(Integer id) {
         City city = requireCity(id);
-        Coordinates coordinates = city.getCoordinates();
-        Human governor = city.getGovernor();
         cityRepository.delete(city);
         cityRepository.flush();
-        coordinatesRepository.delete(coordinates);
-        if (governor != null) humanRepository.delete(governor);
+        coordinatesRepository.delete(city.getCoordinates());
+        if (city.getGovernor() != null) {
+            humanRepository.delete(city.getGovernor());
+        }
     }
 
     private City requireCity(Integer id) {
@@ -138,6 +153,10 @@ public class CityService {
             return coordinates;
         }
         CoordinateInput input = request.coordinates();
+        Coordinates existing = current == null ? null : current.getCoordinates();
+        if (existing != null && existing.getX().equals(input.x()) && existing.getY() == input.y()) {
+            return existing;
+        }
         return coordinatesRepository.save(new Coordinates(input.x(), input.y()));
     }
 
@@ -154,11 +173,21 @@ public class CityService {
                     throw new ApiException(HttpStatus.CONFLICT, "That governor is already linked to another city.");
                 }
             });
+            uniquenessService.validateGovernorName(governor.getName(), governor.getId());
             return governor;
         }
-        if (request.governor() == null) return null;
+        if (request.governor() == null) {
+            return null;
+        }
         HumanInput input = request.governor();
-        return humanRepository.save(new Human(input.name().trim(), input.age(), input.height()));
+        Human existing = current == null ? null : current.getGovernor();
+        String name = input.name().trim();
+        uniquenessService.validateGovernorName(name, existing == null ? null : existing.getId());
+        if (existing != null && existing.getName().equals(name) && existing.getAge() == input.age()
+                && Objects.equals(existing.getHeight(), input.height())) {
+            return existing;
+        }
+        return humanRepository.save(new Human(name, input.age(), input.height()));
     }
 
     private void apply(City city, CityRequest request, Coordinates coordinates, Human governor) {
@@ -175,4 +204,3 @@ public class CityService {
         city.setGovernor(governor);
     }
 }
-

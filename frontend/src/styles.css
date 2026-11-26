@@ -85,6 +85,10 @@ dd { margin: .25rem 0 0; font-weight: 600; }
 .compact-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: .6rem; margin-bottom: 1rem; }
 .status { display: inline-block; padding: .18rem .45rem; border-radius: 99px; color: #267251; background: #e1f3e9; font-size: .73rem; font-weight: 750; }
 .status.linked { color: #725f26; background: #f4ecd4; }
+.status.failed { color: #812727; background: #f8e1e1; }
+.nav-user { align-self: center; color: var(--muted); font-size: .86rem; font-weight: 650; padding: 0 .4rem; }
+.auth-form, .import-form { display: grid; gap: 1rem; max-width: 640px; }
+.success-banner { margin-bottom: 1rem; padding: .85rem 1rem; border: 1px solid #b9dfc8; border-radius: 9px; color: #1f6b45; background: #eef9f2; }
 .operation-list { display: grid; gap: .7rem; }
 .operation-list article { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .operation-list h3 { margin-bottom: .25rem; font-size: 1rem; }

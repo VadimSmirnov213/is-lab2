@@ -23,14 +23,14 @@ export default function CityForm({ initial, submitLabel, onSubmit, onCancel }) {
     standardOfLiving: initial?.standardOfLiving ?? '',
     coordinateX: initial?.coordinates?.x ?? '',
     coordinateY: initial?.coordinates?.y ?? '',
-    coordinateId: '',
+    coordinateId: initial?.coordinates?.id ?? '',
     governorName: initial?.governor?.name ?? '',
     governorAge: initial?.governor?.age ?? '',
     governorHeight: initial?.governor?.height ?? '',
-    governorId: '',
+    governorId: initial?.governor?.id ?? '',
   }))
-  const [coordinateMode, setCoordinateMode] = useState('new')
-  const [governorMode, setGovernorMode] = useState(initial?.governor ? 'new' : 'none')
+  const [coordinateMode, setCoordinateMode] = useState(initial?.coordinates ? 'existing' : 'new')
+  const [governorMode, setGovernorMode] = useState(initial?.governor ? 'existing' : 'none')
   const [coordinates, setCoordinates] = useState([])
   const [humans, setHumans] = useState([])
   const [error, setError] = useState(null)
@@ -55,6 +55,7 @@ export default function CityForm({ initial, submitLabel, onSubmit, onCancel }) {
     setError(null)
     setSaving(true)
     const payload = {
+      version: initial?.version,
       name: form.name,
       area: Number(form.area),
       population: Number(form.population),

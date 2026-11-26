@@ -5,4 +5,3 @@ import ru.itmo.citysystem.domain.Coordinates;
 
 public interface CoordinatesRepository extends JpaRepository<Coordinates, Integer> {
 }
-
